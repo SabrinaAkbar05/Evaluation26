@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>DESIGNVERSE 2026 – Evaluation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS & RESET
+═══════════════════════════════════════════════ */
+:root {
+  --bg:          #050810;
+  --bg2:         #080d1a;
+  --surface:     rgba(255,255,255,0.04);
+  --surface2:    rgba(255,255,255,0.07);
+  --border:      rgba(255,255,255,0.08);
+  --border-hi:   rgba(99,217,255,0.35);
+  --cyan:        #63d9ff;
+  --cyan-dim:    rgba(99,217,255,0.15);
+  --magenta:     #f43fff;
+  --gold:        #ffd166;
+  --green:       #06e896;
+  --red:         #ff4757;
+  --text:        #e8eaf0;
+  --text-muted:  #6b7590;
+  --text-dim:    #9ba3bc;
+  --radius:      16px;
+  --radius-sm:   10px;
+  --font-head:   'Syne', sans-serif;
+  --font-mono:   'DM Mono', monospace;
+  --glow-cyan:   0 0 24px rgba(99,217,255,0.25);
+  --glow-mag:    0 0 24px rgba(244,63,255,0.25);
+  --transition:  all 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-head);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════════
+   BACKGROUND EFFECTS
+═══════════════════════════════════════════════ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(99,217,255,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 80%, rgba(244,63,255,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 60% 40%, rgba(6,232,150,0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(99,217,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,217,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════ */
+header {
+  position: relative;
+  z-index: 10;
+  padding: 32px 20px 24px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  background: rgba(5,8,16,0.8);
+  backdrop-filter: blur(20px);
+}
+
+.event-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border: 1px solid var(--border-hi);
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--cyan);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  background: var(--cyan-dim);
+}
+
+.event-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+header h1 {
+  font-size: clamp(26px, 7vw, 42px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--cyan) 0%, #fff 50%, var(--magenta) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+
+header p {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+}
+
+/* ═══════════════════════════════════════════════
+   OFFLINE BANNER
+═══════════════════════════════════════════════ */
+#offline-banner {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(135deg, #ff4757, #c0392b);
+  color: #fff;
+  padding: 10px 20px;
+  text-align: center;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+  font-weight: 500;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+#offline-banner.visible { display: flex; }
+
+/* ═══════════════════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════════════════ */
+main {
+  position: relative;
+  z-index: 5;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 16px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ═══════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  backdrop-filter: blur(12px);
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.card:focus-within::before { opacity: 1; }
+.card:focus-within {
+  border-color: var(--border-hi);
+  box-shadow: var(--glow-cyan);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.card-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.card-icon.cyan  { background: rgba(99,217,255,0.12); border: 1px solid rgba(99,217,255,0.2); }
+.card-icon.mag   { background: rgba(244,63,255,0.12); border: 1px solid rgba(244,63,255,0.2); }
+.card-icon.gold  { background: rgba(255,209,102,0.12); border: 1px solid rgba(255,209,102,0.2); }
+.card-icon.green { background: rgba(6,232,150,0.12); border: 1px solid rgba(6,232,150,0.2); }
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+.card-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  margin-top: 2px;
+}
+
+/* ═══════════════════════════════════════════════
+   FORM ELEMENTS
+═══════════════════════════════════════════════ */
+.field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+
+label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+label .required { color: var(--magenta); }
+label .max-badge {
+  margin-left: auto;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-head);
+  font-size: 15px;
+  padding: 13px 16px;
+  outline: none;
+  transition: var(--transition);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="number"] {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 500;
+  text-align: center;
+  padding: 16px;
+}
+
+input::placeholder,
+textarea::placeholder { color: var(--text-muted); }
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--cyan);
+  background: rgba(99,217,255,0.06);
+  box-shadow: 0 0 0 3px rgba(99,217,255,0.12);
+}
+
+input.error,
+select.error {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(255,71,87,0.15);
+}
+
+select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7590' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 44px;
+}
+
+select option {
+  background: #0d1220;
+  color: var(--text);
+  padding: 8px;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.field-error {
+  font-size: 11px;
+  color: var(--red);
+  font-family: var(--font-mono);
+  display: none;
+  align-items: center;
+  gap: 5px;
+}
+
+.field-error.visible { display: flex; }
+
+/* ═══════════════════════════════════════════════
+   SCORE CRITERIA
+═══════════════════════════════════════════════ */
+.criteria-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.criteria-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  gap: 6px 12px;
+  align-items: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  transition: var(--transition);
+}
+
+.criteria-item:focus-within {
+  border-color: rgba(99,217,255,0.3);
+  background: rgba(99,217,255,0.04);
+}
+
+.criteria-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.criteria-num {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  background: var(--cyan-dim);
+  border: 1px solid rgba(99,217,255,0.2);
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--cyan);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.criteria-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  grid-column: 1;
+}
+
+.criteria-input-wrap {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.criteria-input-wrap input {
+  width: 72px;
+  font-size: 22px;
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.criteria-max {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.criteria-bar {
+  grid-column: 1 / -1;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.criteria-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  width: 0%;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ═══════════════════════════════════════════════
+   TOTAL SCORE
+═══════════════════════════════════════════════ */
+.score-card {
+  background: linear-gradient(135deg, rgba(99,217,255,0.08), rgba(244,63,255,0.06));
+  border: 1px solid rgba(99,217,255,0.2);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.score-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(99,217,255,0.07), transparent);
+}
+
+.score-label {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.score-display {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.score-number {
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--cyan), #fff, var(--magenta));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  transition: all 0.3s;
+}
+
+.score-denom {
+  font-size: 22px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.score-progress {
+  height: 8px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.score-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  width: 0%;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 12px rgba(99,217,255,0.4);
+}
+
+.score-grade {
+  margin-top: 10px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  height: 20px;
+  transition: var(--transition);
+}
+
+/* ═══════════════════════════════════════════════
+   RECOMMENDATION
+═══════════════════════════════════════════════ */
+.rec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.rec-option {
+  position: relative;
+}
+
+.rec-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0; height: 0;
+}
+
+.rec-option label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: var(--transition);
+  text-align: center;
+  user-select: none;
+}
+
+.rec-option label .rec-emoji { font-size: 22px; }
+
+.rec-option input:checked + label {
+  border-color: var(--cyan);
+  background: rgba(99,217,255,0.1);
+  color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(99,217,255,0.1);
+}
+
+.rec-option.excellent input:checked + label { border-color: var(--green); background: rgba(6,232,150,0.1); color: var(--green); box-shadow: 0 0 0 3px rgba(6,232,150,0.1); }
+.rec-option.good input:checked + label { border-color: var(--cyan); background: rgba(99,217,255,0.1); color: var(--cyan); box-shadow: 0 0 0 3px rgba(99,217,255,0.1); }
+.rec-option.average input:checked + label { border-color: var(--gold); background: rgba(255,209,102,0.1); color: var(--gold); box-shadow: 0 0 0 3px rgba(255,209,102,0.1); }
+.rec-option.needs input:checked + label { border-color: var(--red); background: rgba(255,71,87,0.1); color: var(--red); box-shadow: 0 0 0 3px rgba(255,71,87,0.1); }
+
+/* ═══════════════════════════════════════════════
+   DRAFT STATUS
+═══════════════════════════════════════════════ */
+.draft-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  justify-content: center;
+  padding: 8px;
+}
+
+.draft-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.draft-dot.saved { background: var(--green); animation: pulse-dot 2s ease-in-out infinite; }
+.draft-dot.saving { background: var(--gold); }
+
+/* ═══════════════════════════════════════════════
+   STICKY SUBMIT
+═══════════════════════════════════════════════ */
+.submit-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  z-index: 50;
+  padding: 12px 16px;
+  background: rgba(5,8,16,0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  max-width: 100%;
+}
+
+.submit-bar-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-submit {
+  flex: 1;
+  padding: 15px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--cyan) 0%, #4fa8ff 50%, var(--magenta) 100%);
+  color: #000;
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition);
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-submit:active { transform: scale(0.98); }
+
+.btn-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-submit .spinner {
+  display: none;
+  width: 18px; height: 18px;
+  border: 2px solid rgba(0,0,0,0.3);
+  border-top-color: #000;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.btn-submit.loading .btn-text { display: none; }
+.btn-submit.loading .spinner { display: block; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.score-mini {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  text-align: center;
+  min-width: 70px;
+}
+
+.score-mini-num {
+  font-size: 20px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  background: linear-gradient(135deg, var(--cyan), var(--magenta));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+.score-mini-label {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ═══════════════════════════════════════════════
+   MODAL – CONFIRM
+═══════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.modal-overlay.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  width: 100%;
+  max-width: 480px;
+  background: #0d1220;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
+  padding: 24px 20px 32px;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+
+.modal-overlay.visible .modal {
+  transform: translateY(0);
+}
+
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.modal-body {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.modal-summary {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  line-height: 2;
+}
+
+.modal-summary span { color: var(--cyan); font-weight: 500; }
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-cancel, .btn-confirm {
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+}
+
+.btn-cancel {
+  background: var(--surface2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.btn-cancel:active { background: var(--surface); }
+
+.btn-confirm {
+  background: linear-gradient(135deg, var(--cyan), var(--magenta));
+  color: #000;
+}
+
+.btn-confirm:active { opacity: 0.85; }
+
+/* ═══════════════════════════════════════════════
+   MODAL – SUCCESS
+═══════════════════════════════════════════════ */
+.success-modal {
+  text-align: center;
+}
+
+.success-icon {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: rgba(6,232,150,0.12);
+  border: 2px solid var(--green);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  margin: 0 auto 20px;
+  animation: pop-in 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes pop-in {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.success-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+
+.success-body {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════
+   LOADING STATE
+═══════════════════════════════════════════════ */
+.teams-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.teams-loading .mini-spinner {
+  width: 16px; height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════
+   SECTION TITLE
+═══════════════════════════════════════════════ */
+.section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.section-tag::before {
+  content: '';
+  width: 20px; height: 1px;
+  background: var(--border);
+}
+
+.section-tag::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  z-index: 999;
+  background: #1a2035;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  color: var(--text);
+  white-space: nowrap;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.toast.visible {
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast.error { border-color: rgba(255,71,87,0.4); color: var(--red); }
+.toast.success { border-color: rgba(6,232,150,0.4); color: var(--green); }
+
+/* ═══════════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ═══════════════════════════════════════════════
+   DESKTOP ADJUSTMENTS
+═══════════════════════════════════════════════ */
+@media (min-width: 640px) {
+  main { padding: 32px 24px 120px; }
+  .criteria-item { grid-template-columns: 1fr auto; }
+  .rec-grid { grid-template-columns: repeat(4, 1fr); }
+  .modal-overlay { align-items: center; }
+  .modal {
+    border-radius: 20px;
+    border-bottom: 1px solid var(--border);
+    margin: 0 16px;
+    transform: scale(0.9) translateY(20px);
+  }
+  .modal-overlay.visible .modal { transform: scale(1) translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="grid-bg"></div>
+
+<!-- Offline Banner -->
+<div id="offline-banner">⚡ No internet connection — data will be saved locally</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Header -->
+<header>
+  <div class="event-badge">Live Evaluation · 2026</div>
+  <h1>DESIGNVERSE<br/>2026</h1>
+  <p>Figma UI/UX Competition · Evaluation System</p>
+</header>
+
+<!-- Main Form -->
+<main>
+  <form id="eval-form" novalidate autocomplete="off">
+
+    <!-- Evaluator Details -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon cyan">👤</div>
+        <div>
+          <div class="card-title">Evaluator Details</div>
+          <div class="card-subtitle">Your identity for this session</div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="evaluator-name">Evaluator Name <span class="required">*</span></label>
+        <input type="text" id="evaluator-name" name="evaluatorName" placeholder="Enter your full name" autocomplete="off" required/>
+        <div class="field-error" id="err-evaluator">⚠ Please enter your name</div>
+      </div>
+    </div>
+
+    <!-- Team Selection -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon mag">🎯</div>
+        <div>
+          <div class="card-title">Team Selection</div>
+          <div class="card-subtitle">Choose the team being evaluated</div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="team-select">Team Name <span class="required">*</span></label>
+        <div id="team-loader">
+          <div class="teams-loading">
+            <div class="mini-spinner"></div>
+            Loading teams from server…
+          </div>
+        </div>
+        <select id="team-select" name="teamName" style="display:none" required>
+          <option value="">— Select a team —</option>
+        </select>
+        <div class="field-error" id="err-team">⚠ Please select a team</div>
+      </div>
+    </div>
+
+    <!-- Evaluation Criteria -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon gold">📊</div>
+        <div>
+          <div class="card-title">Evaluation Criteria</div>
+          <div class="card-subtitle">Score each area individually</div>
+        </div>
+      </div>
+      <div class="criteria-grid">
+
+        <div class="criteria-item">
+          <div class="criteria-label">
+            <span class="criteria-num">01</span>
+            Creativity & Innovation
+          </div>
+          <div class="criteria-desc">Originality of idea & uniqueness of design approach</div>
+          <div class="criteria-input-wrap">
+            <input type="number" id="c1" name="creativity" min="0" max="20" placeholder="0" data-max="20"/>
+            <div class="criteria-max">/ 20</div>
+          </div>
+          <div class="criteria-bar"><div class="criteria-bar-fill" id="bar-c1"></div></div>
+        </div>
+
+        <div class="criteria-item">
+          <div class="criteria-label">
+            <span class="criteria-num">02</span>
+            UI Design Quality
+          </div>
+          <div class="criteria-desc">Visual appeal, typography, color, spacing & consistency</div>
+          <div class="criteria-input-wrap">
+            <input type="number" id="c2" name="uiDesign" min="0" max="20" placeholder="0" data-max="20"/>
+            <div class="criteria-max">/ 20</div>
+          </div>
+          <div class="criteria-bar"><div class="criteria-bar-fill" id="bar-c2"></div></div>
+        </div>
+
+        <div class="criteria-item">
+          <div class="criteria-label">
+            <span class="criteria-num">03</span>
+            User Experience (UX)
+          </div>
+          <div class="criteria-desc">Ease of navigation, usability & user-centered design</div>
+          <div class="criteria-input-wrap">
+            <input type="number" id="c3" name="ux" min="0" max="20" placeholder="0" data-max="20"/>
+            <div class="criteria-max">/ 20</div>
+          </div>
+          <div class="criteria-bar"><div class="criteria-bar-fill" id="bar-c3"></div></div>
+        </div>
+
+        <div class="criteria-item">
+          <div class="criteria-label">
+            <span class="criteria-num">04</span>
+            Layout & Structure
+          </div>
+          <div class="criteria-desc">Alignment, hierarchy, responsiveness & organization</div>
+          <div class="criteria-input-wrap">
+            <input type="number" id="c4" name="layout" min="0" max="15" placeholder="0" data-max="15"/>
+            <div class="criteria-max">/ 15</div>
+          </div>
+          <div class="criteria-bar"><div class="criteria-bar-fill" id="bar-c4"></div></div>
+        </div>
+
+        <div class="criteria-item">
+          <div class="criteria-label">
+            <span class="criteria-num">05</span>
+            Problem Solving
+          </div>
+          <div class="criteria-desc">Effectiveness in addressing the given scenario/task</div>
+          <div class="criteria-input-wrap">
+            <input type="number" id="c5" name="problemSolving" min="0" max="15" placeholder="0" data-max="15"/>
+            <div class="criteria-max">/ 15</div>
+          </div>
+          <div class="criteria-bar"><div class="criteria-bar-fill" id="bar-c5"></div></div>
+        </div>
+
+        <div class="criteria-item">
+          <div class="criteria-label">
+            <span class="criteria-num">06</span>
+            Presentation & Prototype
+          </div>
+          <div class="criteria-desc">Overall presentation, interaction flow & completeness</div>
+          <div class="criteria-input-wrap">
+            <input type="number" id="c6" name="presentation" min="0" max="10" placeholder="0" data-max="10"/>
+            <div class="criteria-max">/ 10</div>
+          </div>
+          <div class="criteria-bar"><div class="criteria-bar-fill" id="bar-c6"></div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Total Score -->
+    <div class="score-card">
+      <div class="score-label">Total Score</div>
+      <div class="score-display">
+        <div class="score-number" id="total-display">0</div>
+        <div class="score-denom">/100</div>
+      </div>
+      <div class="score-progress">
+        <div class="score-progress-fill" id="score-bar"></div>
+      </div>
+      <div class="score-grade" id="score-grade" style="color: var(--text-muted)">Enter scores above</div>
+    </div>
+
+    <!-- Comments & Recommendation -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon green">💬</div>
+        <div>
+          <div class="card-title">Comments & Recommendation</div>
+          <div class="card-subtitle">Your final assessment</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="comments">Evaluator Comments</label>
+        <textarea id="comments" name="comments" placeholder="Write your detailed feedback about this team's submission…"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Recommendation <span class="required">*</span></label>
+        <div class="rec-grid">
+          <div class="rec-option excellent">
+            <input type="radio" name="recommendation" id="rec-excellent" value="Excellent"/>
+            <label for="rec-excellent">
+              <span class="rec-emoji">🏆</span>
+              Excellent
+            </label>
+          </div>
+          <div class="rec-option good">
+            <input type="radio" name="recommendation" id="rec-good" value="Good"/>
+            <label for="rec-good">
+              <span class="rec-emoji">✅</span>
+              Good
+            </label>
+          </div>
+          <div class="rec-option average">
+            <input type="radio" name="recommendation" id="rec-average" value="Average"/>
+            <label for="rec-average">
+              <span class="rec-emoji">⚡</span>
+              Average
+            </label>
+          </div>
+          <div class="rec-option needs">
+            <input type="radio" name="recommendation" id="rec-needs" value="Needs Improvement"/>
+            <label for="rec-needs">
+              <span class="rec-emoji">🔧</span>
+              Needs Improvement
+            </label>
+          </div>
+        </div>
+        <div class="field-error" id="err-rec">⚠ Please select a recommendation</div>
+      </div>
+    </div>
+
+    <!-- Draft Status -->
+    <div class="draft-status">
+      <div class="draft-dot" id="draft-dot"></div>
+      <span id="draft-text">Draft will auto-save as you type</span>
+    </div>
+
+  </form>
+</main>
+
+<!-- Sticky Submit Bar -->
+<div class="submit-bar">
+  <div class="submit-bar-inner">
+    <div class="score-mini">
+      <div class="score-mini-num" id="mini-score">0</div>
+      <div class="score-mini-label">Score</div>
+    </div>
+    <button type="button" class="btn-submit" id="submit-btn">
+      <span class="btn-text">Submit Evaluation</span>
+      <div class="spinner"></div>
+    </button>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Confirm Submission</div>
+    <div class="modal-body">Please review your evaluation before submitting. This action cannot be undone.</div>
+    <div class="modal-summary" id="confirm-summary"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="modal-cancel">Go Back</button>
+      <button class="btn-confirm" id="modal-confirm">Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal success-modal">
+    <div class="modal-handle"></div>
+    <div class="success-icon">✓</div>
+    <div class="success-title">Submitted!</div>
+    <div class="success-body" id="success-body">Evaluation recorded successfully in Google Sheets.</div>
+    <button class="btn-confirm" style="width:100%" id="success-close">Evaluate Another Team</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  CONFIG — Replace with your Apps Script URL
+// ═══════════════════════════════════════════════
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwe3zA_ZyQUjyquPk7aXpUaQHmBuz2nhP0deiO6HIc90JBWEQEnMaYgLIZZHIJQj4-c/exec';
+
+// ═══════════════════════════════════════════════
+//  OFFLINE DETECTION
+// ═══════════════════════════════════════════════
+const offlineBanner = document.getElementById('offline-banner');
+function updateOnlineStatus() {
+  if (!navigator.onLine) offlineBanner.classList.add('visible');
+  else offlineBanner.classList.remove('visible');
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+function showToast(msg, type = '', duration = 3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' visible';
+  setTimeout(() => t.className = 'toast ' + type, duration);
+}
+
+// ═══════════════════════════════════════════════
+//  TEAMS LOADING
+// ═══════════════════════════════════════════════
+async function loadTeams() {
+  const loader = document.getElementById('team-loader');
+  const sel = document.getElementById('team-select');
+
+  try {
+    const res = await fetch(`${APPS_SCRIPT_URL}?action=getTeams`, { method: 'GET' });
+    const data = await res.json();
+
+    loader.style.display = 'none';
+    sel.style.display = 'block';
+
+    if (data.teams && data.teams.length > 0) {
+      data.teams.forEach(team => {
+        const opt = document.createElement('option');
+        opt.value = team;
+        opt.textContent = team;
+        sel.appendChild(opt);
+      });
+      // Restore draft
+      restoreDraft();
+    } else {
+      sel.innerHTML = '<option value="">No teams found — check Sheet setup</option>';
+    }
+  } catch (e) {
+    loader.innerHTML = `<div style="color:var(--red);font-size:13px;font-family:var(--font-mono);padding:14px;background:var(--surface2);border:1px solid rgba(255,71,87,0.3);border-radius:10px">
+      ⚠ Could not load teams. Check your Apps Script URL.<br><small style="opacity:0.6;margin-top:4px;display:block">You can still fill in the form manually.</small>
+    </div>`;
+    sel.style.display = 'block';
+    restoreDraft();
+    showToast('⚠ Could not load teams from server', 'error');
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  SCORE CALCULATION
+// ═══════════════════════════════════════════════
+const criteria = [
+  { id: 'c1', max: 20 },
+  { id: 'c2', max: 20 },
+  { id: 'c3', max: 20 },
+  { id: 'c4', max: 15 },
+  { id: 'c5', max: 15 },
+  { id: 'c6', max: 10 },
+];
+
+function getGradeInfo(score) {
+  if (score >= 85) return { text: '🏆 Excellent — Outstanding work!', color: 'var(--green)' };
+  if (score >= 70) return { text: '✅ Good — Solid performance', color: 'var(--cyan)' };
+  if (score >= 55) return { text: '⚡ Average — Room to improve', color: 'var(--gold)' };
+  if (score > 0)   return { text: '🔧 Needs Improvement', color: 'var(--red)' };
+  return { text: 'Enter scores above', color: 'var(--text-muted)' };
+}
+
+function updateScores() {
+  let total = 0;
+  criteria.forEach(c => {
+    const inp = document.getElementById(c.id);
+    const bar = document.getElementById('bar-' + c.id);
+    let val = parseInt(inp.value) || 0;
+    val = Math.min(Math.max(val, 0), c.max);
+    if (inp.value !== '' && parseInt(inp.value) !== val) inp.value = val;
+    const pct = (val / c.max) * 100;
+    bar.style.width = pct + '%';
+    total += val;
+  });
+
+  total = Math.min(total, 100);
+  document.getElementById('total-display').textContent = total;
+  document.getElementById('mini-score').textContent = total;
+  document.getElementById('score-bar').style.width = total + '%';
+
+  const grade = getGradeInfo(total);
+  const gradeEl = document.getElementById('score-grade');
+  gradeEl.textContent = grade.text;
+  gradeEl.style.color = grade.color;
+
+  saveDraft();
+}
+
+criteria.forEach(c => {
+  document.getElementById(c.id).addEventListener('input', updateScores);
+});
+
+// ═══════════════════════════════════════════════
+//  AUTO-SAVE DRAFT
+// ═══════════════════════════════════════════════
+const DRAFT_KEY = 'dv2026_draft';
+let draftTimer;
+
+function saveDraft() {
+  const dot = document.getElementById('draft-dot');
+  const txt = document.getElementById('draft-text');
+  dot.className = 'draft-dot saving';
+  txt.textContent = 'Saving draft…';
+
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    const draft = {
+      evaluatorName: document.getElementById('evaluator-name').value,
+      teamName: document.getElementById('team-select').value,
+      c1: document.getElementById('c1').value,
+      c2: document.getElementById('c2').value,
+      c3: document.getElementById('c3').value,
+      c4: document.getElementById('c4').value,
+      c5: document.getElementById('c5').value,
+      c6: document.getElementById('c6').value,
+      comments: document.getElementById('comments').value,
+      recommendation: document.querySelector('input[name="recommendation"]:checked')?.value || '',
+    };
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      dot.className = 'draft-dot saved';
+      txt.textContent = 'Draft saved locally';
+    } catch (e) { /* storage may be unavailable */ }
+  }, 800);
+}
+
+function restoreDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return;
+    const draft = JSON.parse(raw);
+    if (draft.evaluatorName) document.getElementById('evaluator-name').value = draft.evaluatorName;
+    if (draft.teamName) {
+      const sel = document.getElementById('team-select');
+      if ([...sel.options].some(o => o.value === draft.teamName)) sel.value = draft.teamName;
+    }
+    ['c1','c2','c3','c4','c5','c6'].forEach(k => {
+      if (draft[k]) document.getElementById(k).value = draft[k];
+    });
+    if (draft.comments) document.getElementById('comments').value = draft.comments;
+    if (draft.recommendation) {
+      const radio = document.querySelector(`input[name="recommendation"][value="${draft.recommendation}"]`);
+      if (radio) radio.checked = true;
+    }
+    updateScores();
+    document.getElementById('draft-dot').className = 'draft-dot saved';
+    document.getElementById('draft-text').textContent = 'Draft restored';
+  } catch (e) {}
+}
+
+function clearDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+}
+
+// Save draft on all inputs
+document.getElementById('evaluator-name').addEventListener('input', saveDraft);
+document.getElementById('team-select').addEventListener('change', saveDraft);
+document.getElementById('comments').addEventListener('input', saveDraft);
+document.querySelectorAll('input[name="recommendation"]').forEach(r => r.addEventListener('change', saveDraft));
+
+// ═══════════════════════════════════════════════
+//  VALIDATION
+// ═══════════════════════════════════════════════
+function showErr(id, show) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('visible', show);
+}
+
+function validate() {
+  let ok = true;
+
+  const name = document.getElementById('evaluator-name').value.trim();
+  if (!name) {
+    showErr('err-evaluator', true);
+    document.getElementById('evaluator-name').classList.add('error');
+    ok = false;
+  } else {
+    showErr('err-evaluator', false);
+    document.getElementById('evaluator-name').classList.remove('error');
+  }
+
+  const team = document.getElementById('team-select').value;
+  if (!team) {
+    showErr('err-team', true);
+    document.getElementById('team-select').classList.add('error');
+    ok = false;
+  } else {
+    showErr('err-team', false);
+    document.getElementById('team-select').classList.remove('error');
+  }
+
+  const rec = document.querySelector('input[name="recommendation"]:checked');
+  if (!rec) {
+    showErr('err-rec', true);
+    ok = false;
+  } else {
+    showErr('err-rec', false);
+  }
+
+  return ok;
+}
+
+// ═══════════════════════════════════════════════
+//  SUBMIT FLOW
+// ═══════════════════════════════════════════════
+function getFormData() {
+  const total = parseInt(document.getElementById('total-display').textContent) || 0;
+  return {
+    evaluatorName: document.getElementById('evaluator-name').value.trim(),
+    teamName: document.getElementById('team-select').value,
+    creativity: parseInt(document.getElementById('c1').value) || 0,
+    uiDesign:   parseInt(document.getElementById('c2').value) || 0,
+    ux:         parseInt(document.getElementById('c3').value) || 0,
+    layout:     parseInt(document.getElementById('c4').value) || 0,
+    problemSolving: parseInt(document.getElementById('c5').value) || 0,
+    presentation:   parseInt(document.getElementById('c6').value) || 0,
+    total: total,
+    comments: document.getElementById('comments').value.trim(),
+    recommendation: document.querySelector('input[name="recommendation"]:checked')?.value || '',
+  };
+}
+
+document.getElementById('submit-btn').addEventListener('click', () => {
+  if (!validate()) {
+    showToast('⚠ Please fill all required fields', 'error');
+    // scroll to first error
+    const firstErr = document.querySelector('.field-error.visible');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const data = getFormData();
+  const grade = getGradeInfo(data.total);
+
+  // Build summary
+  document.getElementById('confirm-summary').innerHTML = `
+    <div>Evaluator: <span>${data.evaluatorName}</span></div>
+    <div>Team: <span>${data.teamName}</span></div>
+    <div>Total Score: <span>${data.total}/100</span></div>
+    <div>Recommendation: <span>${data.recommendation}</span></div>
+  `;
+
+  openModal('confirm-modal');
+});
+
+document.getElementById('modal-cancel').addEventListener('click', () => closeModal('confirm-modal'));
+
+document.getElementById('modal-confirm').addEventListener('click', async () => {
+  closeModal('confirm-modal');
+  await submitEvaluation();
+});
+
+async function submitEvaluation() {
+  if (!navigator.onLine) {
+    showToast('⚠ You are offline. Please reconnect and try again.', 'error', 4000);
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  const data = getFormData();
+
+  try {
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'submitEvaluation', ...data }),
+    });
+
+    const result = await res.json();
+
+    if (result.status === 'success') {
+      clearDraft();
+      document.getElementById('success-body').textContent =
+        `Evaluation for "${data.teamName}" has been recorded. Total: ${data.total}/100.`;
+      openModal('success-modal');
+    } else if (result.status === 'duplicate') {
+      showToast(`⚠ You already evaluated "${data.teamName}"`, 'error', 5000);
+    } else {
+      showToast('❌ Submission failed: ' + (result.message || 'Unknown error'), 'error', 5000);
+    }
+  } catch (e) {
+    showToast('❌ Network error. Please try again.', 'error', 5000);
+    console.error(e);
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('success-close').addEventListener('click', () => {
+  closeModal('success-modal');
+  resetForm();
+});
+
+function resetForm() {
+  document.getElementById('eval-form').reset();
+  criteria.forEach(c => {
+    document.getElementById('bar-' + c.id).style.width = '0%';
+  });
+  document.getElementById('total-display').textContent = '0';
+  document.getElementById('mini-score').textContent = '0';
+  document.getElementById('score-bar').style.width = '0%';
+  document.getElementById('score-grade').textContent = 'Enter scores above';
+  document.getElementById('score-grade').style.color = 'var(--text-muted)';
+  document.getElementById('draft-dot').className = 'draft-dot';
+  document.getElementById('draft-text').textContent = 'Draft will auto-save as you type';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════
+//  MODAL HELPERS
+// ═══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('visible'); }
+function closeModal(id) { document.getElementById(id).classList.remove('visible'); }
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('visible');
+  });
+});
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+loadTeams();
+</script>
+
+<!-- ═══════════════════════════════════════════════
+     DEPLOYMENT GUIDE (HTML Comment — read this!)
+════════════════════════════════════════════════
+
+STEP 1: GOOGLE SHEETS SETUP
+────────────────────────────
+1. Go to sheets.google.com and create a new spreadsheet.
+2. Rename Sheet1 to "Teams"
+3. Add header in A1: "Team Name"
+4. Add team names below: A2, A3, A4, etc.
+   e.g. Team Alpha, Team Beta, Team Gamma …
+5. Click "+" to add a new sheet, rename it "Evaluations"
+6. Add these headers in row 1 (A1 through L1):
+   Timestamp | Evaluator Name | Team Name | Creativity |
+   UI Design | UX | Layout | Problem Solving |
+   Presentation | Total | Comments | Recommendation
+
+STEP 2: GOOGLE APPS SCRIPT
+────────────────────────────
+1. In your spreadsheet, go to Extensions > Apps Script
+2. Delete existing code and paste the Apps Script below
+3. Click Save (disk icon), name the project "DesignVerse2026"
+4. Click Deploy > New Deployment
+5. Type: Web App
+6. Execute as: Me
+7. Who has access: Anyone
+8. Click Deploy, copy the Web App URL
+
+STEP 3: CONNECT THE FRONTEND
+──────────────────────────────
+In this HTML file, find this line:
+   const APPS_SCRIPT_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+Replace with your actual URL from Step 2.
+
+STEP 4: HOST THE HTML FILE
+────────────────────────────
+Option A: Upload to Google Drive, open with Chrome, share link
+Option B: Use GitHub Pages (free) — push file to a repo
+Option C: Use Netlify Drop — drag file to netlify.com/drop
+Option D: Share directly from any web server
+
+═══════════════════════════════════════════════ -->
+
+<!--
+GOOGLE APPS SCRIPT CODE
+═════════════════════════════════
+Copy everything between the === lines into your Apps Script editor:
+
+=== START APPS SCRIPT ===
+
+const SPREADSHEET_ID = SpreadsheetApp.getActiveSpreadsheet().getId();
+
+function doGet(e) {
+  const action = e.parameter.action;
+  if (action === 'getTeams') {
+    return getTeams();
+  }
+  return jsonResponse({ status: 'ok', message: 'DesignVerse 2026 API' });
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents);
+    const action = body.action;
+    if (action === 'submitEvaluation') {
+      return submitEvaluation(body);
+    }
+    return jsonResponse({ status: 'error', message: 'Unknown action' });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: err.toString() });
+  }
+}
+
+function getTeams() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('Teams');
+  if (!sheet) return jsonResponse({ status: 'error', message: 'Teams sheet not found' });
+  const data = sheet.getDataRange().getValues();
+  const teams = data.slice(1).map(r => r[0]).filter(t => t && t.toString().trim() !== '');
+  return jsonResponse({ status: 'success', teams: teams });
+}
+
+function submitEvaluation(data) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('Evaluations');
+  if (!sheet) return jsonResponse({ status: 'error', message: 'Evaluations sheet not found' });
+
+  // Duplicate check
+  const existing = sheet.getDataRange().getValues();
+  for (let i = 1; i < existing.length; i++) {
+    if (
+      existing[i][1].toString().toLowerCase() === data.evaluatorName.toLowerCase() &&
+      existing[i][2].toString().toLowerCase() === data.teamName.toLowerCase()
+    ) {
+      return jsonResponse({ status: 'duplicate', message: 'Already evaluated this team' });
+    }
+  }
+
+  // Append row
+  sheet.appendRow([
+    new Date(),
+    data.evaluatorName,
+    data.teamName,
+    data.creativity,
+    data.uiDesign,
+    data.ux,
+    data.layout,
+    data.problemSolving,
+    data.presentation,
+    data.total,
+    data.comments,
+    data.recommendation
+  ]);
+
+  return jsonResponse({ status: 'success', message: 'Evaluation saved' });
+}
+
+function jsonResponse(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+=== END APPS SCRIPT ===
+-->
+
+</body>
+</html>
